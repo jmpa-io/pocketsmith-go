@@ -10,7 +10,6 @@
 ```
 
 <a href="LICENSE" target="_blank"><img src="https://img.shields.io/github/license/jmpa-io/pocketsmith-go.svg" alt="GitHub License"></a>
-[![CI/CD](https://github.com/jmpa-io/pocketsmith-go/actions/workflows/cicd.yml/badge.svg)](https://github.com/jmpa-io/pocketsmith-go/actions/workflows/cicd.yml)
 [![Codecov](https://codecov.io/github/jmpa-io/pocketsmith-go/graph/badge.svg)](https://codecov.io/github/jmpa-io/pocketsmith-go)
 [![Build status](https://badge.buildkite.com/4cb2d3d2c55d3595c075c89753690d1dbcded47b6eb6edd627.svg)](https://buildkite.com/jmpa-oss/pocketsmith-go)
 
