@@ -11,7 +11,7 @@
 
 <a href="LICENSE" target="_blank"><img src="https://img.shields.io/github/license/jmpa-io/pocketsmith-go.svg" alt="GitHub License"></a>
 [![Codecov](https://codecov.io/github/jmpa-io/pocketsmith-go/graph/badge.svg)](https://codecov.io/github/jmpa-io/pocketsmith-go)
-[![Build status](https://badge.buildkite.com/4cb2d3d2c55d3595c075c89753690d1dbcded47b6eb6edd627.svg)](https://buildkite.com/jmpa-oss/pocketsmith-go)
+[![Build status](https://badge.buildkite.com/38410ef404e7e73cf5f9bed5e4fe24174418893faab9a5397d.svg)](https://buildkite.com/jmpa-io/pocketsmith-go)
 
 ## `API Coverage`
 
