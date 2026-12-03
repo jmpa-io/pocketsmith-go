@@ -19,3 +19,24 @@ steps:
                     set -eu
                     go vet ./...
                     go test -count=1 ./...
+
+  # Experiment: run .github/workflows/cicd.yml on the k3s queue with buildkite-gha (self-hosted importer).
+  - label: ":github: import cicd.yml"
+    key: gha-import
+    agents:
+      queue: k3s
+    env:
+      BUILDKITE_GIT_SUBMODULES: "false"
+    plugins:
+      - kubernetes:
+          podSpec:
+            containers:
+              - image: golang:1.26
+                command:
+                  - |
+                    set -eu
+                    d=$$(mktemp -d)
+                    curl -fsSL -o "$$d/buildkite-gha" https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_linux_x86_64
+                    echo "7e4b80f53485b29c556997e6a7e93be4113d628b7e8daccecc882335b4f46e1f  $$d/buildkite-gha" | sha256sum -c -
+                    chmod +x "$$d/buildkite-gha"
+                    "$$d/buildkite-gha" upload --experimental-runner-user=false --runner-queue ubuntu-latest=k3s --runner-image ubuntu-latest=ghcr.io/jmpa-io/docker-go@sha256:1ab65e77fa2d128c3fc0549d6865d7e185ee19f32a447cf7657e07da1ecffc25 .github/workflows/cicd.yml
