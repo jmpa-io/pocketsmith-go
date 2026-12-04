@@ -2,62 +2,37 @@
 name: CI/CD
 on:
   push:
-    paths:
-    - '.github/workflows/cicd.yml'
-    - '**/*.go'
-    - 'go.mod'
-    - 'go.sum'
-    - 'bin/*'
-    - 'cf/**'
-    - 'cmd/**'
-    - 'templates/**'
-    - '**Dockerfile'
-    - 'Makefile*'
+  pull_request:
   workflow_dispatch:
-  repository_dispatch:
-    types: [update-cicd]
 
-permissions:
-  id-token: write
-  contents: read
-  actions: read
+permissions: {}
+
+env:
+  CI: "true"
 
 jobs:
   lint:
-    uses: jmpa-io/pipelines/.github/workflows/10-lint.yml@90a34c98a450537894ca1fb8d7543818e49debfa # v1.0.0
-    secrets:
-      AWS_REGION: ${{ secrets.AWS_REGION }}
-      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
-      AWS_RUNNER_ROLE_NAME: ${{ secrets.AWS_RUNNER_ROLE_NAME }}
-      ADMIN_GITHUB_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Lint.
+        run: |
+          # Buildkite runs the job inside docker-go already; elsewhere (GitHub) run the same image with Docker.
+          if command -v golangci-lint >/dev/null; then
+            make lint
+          else
+            docker run --rm -e CI -v "$PWD:/go/src/app" -w /go/src/app ghcr.io/jmpa-io/docker-go:latest make lint
+          fi
 
   test:
-    uses: jmpa-io/pipelines/.github/workflows/20-test.yml@90a34c98a450537894ca1fb8d7543818e49debfa # v1.0.0
-    with:
-      with-code-coverage: true
-    secrets:
-      AWS_REGION: ${{ secrets.AWS_REGION }}
-      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
-      AWS_RUNNER_ROLE_NAME: ${{ secrets.AWS_RUNNER_ROLE_NAME }}
-      ADMIN_GITHUB_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN }}
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-
-  build:
-    needs: [lint, test]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: jmpa-io/pipelines/.github/workflows/30-build-binaries.yml@90a34c98a450537894ca1fb8d7543818e49debfa # v1.0.0
-    secrets:
-      AWS_REGION: ${{ secrets.AWS_REGION }}
-      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
-      AWS_RUNNER_ROLE_NAME: ${{ secrets.AWS_RUNNER_ROLE_NAME }}
-      ADMIN_GITHUB_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN }}
-
-  post-to-slack:
-    needs: [lint, test, build]
-    if: always()
-    uses: jmpa-io/pipelines/.github/workflows/99-post-to-slack.yml@90a34c98a450537894ca1fb8d7543818e49debfa # v1.0.0
-    with:
-      needs: ${{ toJSON(needs) }}
-    secrets:
-      WEBHOOK: ${{ secrets.SLACK_GITHUB_NOTIFICATIONS_WEBHOOK }}
-
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Test.
+        run: |
+          # Buildkite runs the job inside docker-go already; elsewhere (GitHub) run the same image with Docker.
+          if command -v golangci-lint >/dev/null; then
+            make test
+          else
+            docker run --rm -e CI -v "$PWD:/go/src/app" -w /go/src/app ghcr.io/jmpa-io/docker-go:latest make test
+          fi

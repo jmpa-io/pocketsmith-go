@@ -1,21 +1,23 @@
 # Runs on the homelab Buildkite runner (queue k3s). Docs: jmpa-io/homelab docs/buildkite-pipelines.md.
 # NOTE: Buildkite substitutes $name when this file is uploaded, so shell variables are written $$name.
 steps:
-  - label: ":go: vet and test"
+  # CI is defined in .github/workflows/cicd.yml; this step runs it on the k3s queue with buildkite-gha.
+  - label: ":github: import cicd.yml"
+    key: gha-import
     agents:
       queue: k3s
     env:
-      BUILDKITE_GIT_SUBMODULES: "false" # the claude-config submodule is an SSH URL and is not needed to build
+      BUILDKITE_GIT_SUBMODULES: "false"
     plugins:
       - kubernetes:
           podSpec:
             containers:
               - image: golang:1.26
-                resources:
-                  requests: { cpu: 500m, memory: 1Gi }
-                  limits: { cpu: "2", memory: 3Gi }
                 command:
                   - |
                     set -eu
-                    go vet ./...
-                    go test -count=1 ./...
+                    d=$$(mktemp -d)
+                    curl -fsSL -o "$$d/buildkite-gha" https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_linux_x86_64
+                    echo "7e4b80f53485b29c556997e6a7e93be4113d628b7e8daccecc882335b4f46e1f  $$d/buildkite-gha" | sha256sum -c -
+                    chmod +x "$$d/buildkite-gha"
+                    "$$d/buildkite-gha" upload --experimental-runner-user=false --runner-queue ubuntu-latest=k3s --runner-image ubuntu-latest=ghcr.io/jmpa-io/docker-go@sha256:172e0e02b1e296a9efa25d8790c5d29a53c2921fd5779cc258ac1e6268af1eda .github/workflows/cicd.yml
