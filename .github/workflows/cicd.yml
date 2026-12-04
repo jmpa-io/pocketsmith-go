@@ -7,6 +7,9 @@ on:
 
 permissions: {}
 
+env:
+  CI: "true"
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -17,8 +20,14 @@ jobs:
           git init -q .
           git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
-      - name: Vet.
-        run: go vet ./...
+      - name: Lint.
+        run: |
+          # Buildkite runs the job inside docker-go already; elsewhere (GitHub) run the same image with Docker.
+          if command -v golangci-lint >/dev/null; then
+            make lint
+          else
+            docker run --rm -e CI -v "$PWD:/go/src/app" -w /go/src/app ghcr.io/jmpa-io/docker-go:latest make lint
+          fi
 
   test:
     runs-on: ubuntu-latest
@@ -30,4 +39,10 @@ jobs:
           git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
       - name: Test.
-        run: go test -count=1 ./...
+        run: |
+          # Buildkite runs the job inside docker-go already; elsewhere (GitHub) run the same image with Docker.
+          if command -v golangci-lint >/dev/null; then
+            make test
+          else
+            docker run --rm -e CI -v "$PWD:/go/src/app" -w /go/src/app ghcr.io/jmpa-io/docker-go:latest make test
+          fi
