@@ -23,6 +23,14 @@ jobs:
           else
             docker run --rm -e CI -v "$PWD:/go/src/app" -w /go/src/app ghcr.io/jmpa-io/docker-go:latest make lint
           fi
+      - name: Vet.
+        run: |
+          # Buildkite runs the job inside docker-go already; elsewhere (GitHub) run the same image with Docker.
+          if command -v go >/dev/null; then
+            go vet ./...
+          else
+            docker run --rm -v "$PWD:/go/src/app" -w /go/src/app ghcr.io/jmpa-io/docker-go:latest go vet ./...
+          fi
 
   test:
     runs-on: ubuntu-latest
