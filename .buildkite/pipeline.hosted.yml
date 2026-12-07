@@ -1,0 +1,16 @@
+# Runs on Buildkite hosted agents (queue "hosted"). Used when ci-switch.sh is in "buildkite" mode;
+# pipeline.yml is the homelab (self-hosted) version. NOTE: shell variables are written $$name.
+steps:
+  - label: ":github: import cicd.yml"
+    key: gha-import
+    agents:
+      queue: hosted
+    env:
+      BUILDKITE_GIT_SUBMODULES: "false"
+    command: |
+      set -eu
+      d=$$(mktemp -d)
+      curl -fsSL -o "$$d/buildkite-gha" https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_linux_x86_64
+      echo "7e4b80f53485b29c556997e6a7e93be4113d628b7e8daccecc882335b4f46e1f  $$d/buildkite-gha" | sha256sum -c -
+      chmod +x "$$d/buildkite-gha"
+      "$$d/buildkite-gha" upload --runner-queue ubuntu-latest=hosted --runner-queue homelab-runners=hosted .github/workflows/cicd.yml
