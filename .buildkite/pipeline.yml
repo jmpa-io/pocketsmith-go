@@ -20,4 +20,4 @@ steps:
                     curl -fsSL -o "$$d/buildkite-gha" https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_linux_x86_64
                     echo "7e4b80f53485b29c556997e6a7e93be4113d628b7e8daccecc882335b4f46e1f  $$d/buildkite-gha" | sha256sum -c -
                     chmod +x "$$d/buildkite-gha"
-                    "$$d/buildkite-gha" upload --experimental-runner-user=false --runner-queue ubuntu-latest=k3s --runner-image ubuntu-latest=ghcr.io/jmpa-io/docker-go@sha256:172e0e02b1e296a9efa25d8790c5d29a53c2921fd5779cc258ac1e6268af1eda .github/workflows/cicd.yml
+                    "$$d/buildkite-gha" upload --experimental-runner-user=false --runner-queue ubuntu-latest=k3s --runner-image ubuntu-latest=ghcr.io/jmpa-io/docker-go@sha256:172e0e02b1e296a9efa25d8790c5d29a53c2921fd5779cc258ac1e6268af1eda --runner-queue homelab-runners=k3s --runner-image homelab-runners=ghcr.io/jmpa-io/docker-go@sha256:172e0e02b1e296a9efa25d8790c5d29a53c2921fd5779cc258ac1e6268af1eda .github/workflows/cicd.yml
