@@ -11,7 +11,29 @@ env:
   CI: "true"
 
 jobs:
+  # Which CI system runs this repo is chosen by the .ci file in the repo root: `buildkite` or `github`.
+  # This job runs on the homelab runners (GitHub-hosted jobs are billing-blocked) and every other job skips unless it says github.
+  # Docs: jmpa-io/homelab docs/buildkite-pipelines.md (Choosing the CI system).
+  ci-gate:
+    runs-on: homelab-runners
+    outputs:
+      run: ${{ steps.read.outputs.run }}
+    steps:
+      - name: Checkout .ci.
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .ci
+          sparse-checkout-cone-mode: false
+      - name: Read .ci.
+        id: read
+        run: |
+          ci=$(tr -d ' \r\n' < .ci 2>/dev/null || echo buildkite)
+          echo "This repo's CI is: ${ci:-buildkite}"
+          if [ "${ci:-buildkite}" = github ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+
   lint:
+    needs: [ci-gate]
+    if: ${{ needs.ci-gate.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -33,6 +55,8 @@ jobs:
           fi
 
   test:
+    needs: [ci-gate]
+    if: ${{ needs.ci-gate.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
