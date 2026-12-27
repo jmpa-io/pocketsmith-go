@@ -29,7 +29,8 @@ jobs:
         run: |
           ci=$(tr -d ' \r\n' < .ci 2>/dev/null || echo buildkite)
           echo "This repo's CI is: ${ci:-buildkite}"
-          if [ "${ci:-buildkite}" = github ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          # Buildkite can import this workflow (buildkite-gha); its pipeline.yml has already read .ci, so run the jobs there.
+          if [ "${ci:-buildkite}" = github ] || [ "${BUILDKITE:-}" = true ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
 
   lint:
     needs: [ci-gate]
