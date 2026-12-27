@@ -1,9 +1,9 @@
 # Runs on the homelab Buildkite runner (queue k3s). Docs: jmpa-io/homelab docs/buildkite-pipelines.md.
+# This file only decides whether Buildkite runs this repo: the .ci file in the repo root says `buildkite` or `github`
+# (a missing file means buildkite). When it says buildkite, the real pipeline in .buildkite/main.yml is loaded.
 # NOTE: Buildkite substitutes $name when this file is uploaded, so shell variables are written $$name.
 steps:
-  # CI is defined in .github/workflows/cicd.yml; this step runs it on the k3s queue with buildkite-gha.
-  - label: ":github: import cicd.yml"
-    key: gha-import
+  - label: ":traffic_light: which CI?"
     agents:
       queue: k3s
     env:
@@ -12,12 +12,17 @@ steps:
       - kubernetes:
           podSpec:
             containers:
-              - image: golang:1.26
+              - image: ghcr.io/jmpa-io/docker-go@sha256:172e0e02b1e296a9efa25d8790c5d29a53c2921fd5779cc258ac1e6268af1eda
+                resources:
+                  requests: { cpu: 50m, memory: 128Mi }
+                  limits: { cpu: 500m, memory: 256Mi }
                 command:
                   - |
                     set -eu
-                    d=$$(mktemp -d)
-                    curl -fsSL -o "$$d/buildkite-gha" https://github.com/buildkite/buildkite-gha/releases/download/v0.138.1/buildkite-gha_linux_x86_64
-                    echo "7e4b80f53485b29c556997e6a7e93be4113d628b7e8daccecc882335b4f46e1f  $$d/buildkite-gha" | sha256sum -c -
-                    chmod +x "$$d/buildkite-gha"
-                    "$$d/buildkite-gha" upload --experimental-runner-user=false --runner-queue ubuntu-latest=k3s --runner-image ubuntu-latest=ghcr.io/jmpa-io/docker-go@sha256:172e0e02b1e296a9efa25d8790c5d29a53c2921fd5779cc258ac1e6268af1eda .github/workflows/cicd.yml
+                    ci=$$(tr -d ' \r\n' < .ci 2>/dev/null || echo buildkite)
+                    echo "This repo's CI is: $${ci:-buildkite}"
+                    if [ "$${ci:-buildkite}" = buildkite ]; then
+                      buildkite-agent pipeline upload .buildkite/main.yml
+                    else
+                      echo "Not Buildkite: .ci says $$ci. Nothing to run here."
+                    fi
